@@ -1,0 +1,12 @@
+{
+  "name": "kasku",
+  "version": "1.0.0",
+  "description": "Pencatat keuangan pribadi berbasis browser — tanpa backend, tanpa dependensi.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python -m http.server 5173"
+  },
+  "license": "MIT"
+}

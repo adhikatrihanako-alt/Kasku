@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kasku — Pencatat Keuangan Pribadi</title>
+  <meta name="description" content="Catat pemasukan dan pengeluaran, pantau anggaran, dan lihat ke mana uangmu pergi. Data tersimpan di perangkatmu sendiri.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2a24'/%3E%3Cpath d='M9 8v16M9 16l9-8M9 16l10 8' stroke='%23f4f1ea' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <span class="brand-name">Kasku</span>
+    </div>
+
+    <nav class="month-nav" aria-label="Pilih bulan">
+      <button class="icon-btn" id="prevMonth" aria-label="Bulan sebelumnya">‹</button>
+      <h1 id="monthTitle" aria-live="polite">—</h1>
+      <button class="icon-btn" id="nextMonth" aria-label="Bulan berikutnya">›</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="btn ghost" id="exportBtn">Ekspor CSV</button>
+      <label class="btn ghost" for="importInput">Impor CSV</label>
+      <input type="file" id="importInput" accept=".csv,text/csv" hidden>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu lainnya">⋯</summary>
+        <div class="menu-pop">
+          <button id="exportBtnMenu" class="mobile-only">Ekspor CSV</button>
+          <button id="importBtnMenu" class="mobile-only">Impor CSV</button>
+          <button id="demoBtn">Muat data contoh</button>
+          <button id="clearBtn" class="danger">Hapus semua data</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="summary" aria-label="Ringkasan bulan ini">
+      <article class="stat">
+        <h2>Pemasukan</h2>
+        <p class="stat-value" id="sumIncome">Rp 0</p>
+      </article>
+      <article class="stat">
+        <h2>Pengeluaran</h2>
+        <p class="stat-value" id="sumExpense">Rp 0</p>
+        <p class="stat-note" id="momNote"></p>
+      </article>
+      <article class="stat stat-balance">
+        <h2>Sisa bulan ini</h2>
+        <p class="stat-value" id="sumBalance">Rp 0</p>
+        <p class="stat-note" id="balanceNote"></p>
+      </article>
+    </section>
+
+    <aside class="side">
+      <section class="card" aria-labelledby="formTitle">
+        <h2 id="formTitle" class="card-title">Catat transaksi</h2>
+        <form id="txForm" novalidate>
+          <div class="segmented" role="radiogroup" aria-label="Jenis transaksi">
+            <label><input type="radio" name="type" value="expense" checked><span>Pengeluaran</span></label>
+            <label><input type="radio" name="type" value="income"><span>Pemasukan</span></label>
+          </div>
+
+          <div class="field">
+            <label for="amount">Jumlah</label>
+            <div class="amount-wrap">
+              <span aria-hidden="true">Rp</span>
+              <input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="25.000 atau 25rb" required>
+            </div>
+            <p class="hint" id="amountPreview">Bisa ditulis 25rb, 1,5jt, atau 150.000</p>
+            <p class="error" data-error="amount"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="category">Kategori</label>
+              <select id="category" name="category"></select>
+              <p class="error" data-error="category"></p>
+            </div>
+            <div class="field">
+              <label for="date">Tanggal</label>
+              <input type="date" id="date" name="date" required>
+              <p class="error" data-error="date"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="note">Catatan <span class="optional">(opsional)</span></label>
+            <input id="note" name="note" maxlength="120" placeholder="Mis. makan siang di kantin">
+            <p class="error" data-error="note"></p>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="submitBtn">Simpan</button>
+            <button type="button" class="btn ghost" id="cancelEdit" hidden>Batal</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="budgetTitle">
+        <div class="card-head">
+          <h2 id="budgetTitle" class="card-title">Anggaran</h2>
+          <button class="btn link" id="editBudgets">Atur</button>
+        </div>
+        <div id="budgetList"></div>
+      </section>
+    </aside>
+
+    <section class="content">
+      <section class="card" aria-labelledby="flowTitle">
+        <div class="card-head">
+          <h2 id="flowTitle" class="card-title">Arus kas harian</h2>
+          <ul class="legend" aria-label="Keterangan">
+            <li><i class="swatch income"></i>Pemasukan</li>
+            <li><i class="swatch expense"></i>Pengeluaran</li>
+          </ul>
+        </div>
+        <div id="flowChart" class="chart"></div>
+      </section>
+
+      <section class="card" aria-labelledby="catTitle">
+        <h2 id="catTitle" class="card-title">Ke mana uangmu pergi</h2>
+        <div id="catChart" class="cat-chart"></div>
+      </section>
+
+      <section class="card" aria-labelledby="historyTitle">
+        <div class="card-head">
+          <h2 id="historyTitle" class="card-title">Riwayat</h2>
+          <span class="count" id="historyCount"></span>
+        </div>
+        <div class="filters">
+          <input type="search" id="search" placeholder="Cari catatan atau kategori" aria-label="Cari transaksi">
+          <select id="filterType" aria-label="Saring jenis">
+            <option value="">Semua jenis</option>
+            <option value="expense">Pengeluaran</option>
+            <option value="income">Pemasukan</option>
+          </select>
+          <select id="filterCategory" aria-label="Saring kategori"><option value="">Semua kategori</option></select>
+        </div>
+        <div id="history"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="budgetDialog" aria-labelledby="budgetDialogTitle">
+    <form method="dialog" id="budgetForm">
+      <h2 id="budgetDialogTitle">Anggaran bulanan</h2>
+      <p class="hint">Batas pengeluaran per kategori setiap bulan. Kosongkan bila tidak perlu.</p>
+      <div id="budgetFields" class="budget-fields"></div>
+      <div class="form-actions">
+        <button class="btn primary" value="save">Simpan anggaran</button>
+        <button class="btn ghost" value="cancel" formnovalidate>Batal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button class="btn link" id="toastAction" hidden></button>
+  </div>
+  <div class="tooltip" id="tooltip" hidden></div>
+
+  <footer class="foot">
+    Data tersimpan hanya di browser ini (localStorage) — tidak ada yang dikirim ke server.
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
