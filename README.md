@@ -1,5 +1,7 @@
 # Kasku — Pencatat Keuangan Pribadi
 
+**[Coba demo langsung →](https://adhikatrihanako-alt.github.io/Kasku/)** (klik menu ⋯ → *Muat data contoh* untuk melihat tiga bulan data contoh)
+
 Aplikasi web untuk mencatat pemasukan dan pengeluaran harian, memantau anggaran per kategori, dan melihat ke mana uang pergi setiap bulan. Semua data disimpan di browser pengguna (localStorage), jadi tidak butuh server, akun, maupun database.
 
 Dibuat dengan **HTML, CSS, dan JavaScript murni** (ES modules). Tidak memakai framework, library grafik, atau proses build.
@@ -68,4 +70,6 @@ kasku/
 
 ## Deploy
 
-Karena berupa situs statis, folder ini bisa langsung di-deploy ke **GitHub Pages**, **Netlify**, atau **Vercel** tanpa konfigurasi apa pun.
+Versi live di-deploy ke **GitHub Pages** dari branch `main` (folder root): https://adhikatrihanako-alt.github.io/Kasku/
+
+Karena berupa situs statis, folder ini juga bisa langsung di-deploy ke **Netlify** atau **Vercel** tanpa konfigurasi apa pun.
